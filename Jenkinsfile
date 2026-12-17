@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        SONAR_TOKEN = credentials('SONAR_TOKEN')
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -16,7 +20,7 @@ pipeline {
 
         stage('Run Tests') {
             steps {
-                bat 'npm test || exit /b 0'
+                bat 'npm test || exit /b 0' // Allows pipeline to continue despite test failures
             }
         }
 
@@ -29,7 +33,13 @@ pipeline {
 
         stage('NPM Audit (Security Scan)') {
             steps {
-                bat 'npm audit || exit /b 0'
+                bat 'npm audit || exit /b 0' // This will show known CVEs in the output
+            }
+        }
+
+        stage('SonarCloud Analysis') {
+            steps {
+                bat 'sonar-scanner'
             }
         }
     }
